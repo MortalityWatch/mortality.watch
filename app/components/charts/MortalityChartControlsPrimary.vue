@@ -95,17 +95,12 @@ const selectedCountries = computed({
   }
 })
 
-const selectedAgeGroups = computed({
-  get: () => {
-    // Map age group strings to full option objects for display
-    return props.ageGroups.map(ag =>
-      ageGroupOptions.value.find(opt => opt.value === ag)
-    ).filter((opt): opt is { label: string, value: string } => opt !== undefined)
-  },
-  set: (val: string[]) => {
-    emit('ageGroupsChanged', val)
-  }
-})
+const selectedAgeGroups = computed(() =>
+  // Map age group strings to full option objects for display
+  props.ageGroups.map(ag =>
+    ageGroupOptions.value.find(opt => opt.value === ag)
+  ).filter(opt => opt !== undefined)
+)
 
 interface SelectOption {
   label: string
@@ -146,9 +141,13 @@ const removeAgeGroup = (value: string) => {
 }
 
 const handleAgeGroupChange = (val: SelectValue) => {
-  const ageGroups = extractStringValues(val)
-  selectedAgeGroups.value = ageGroups
+  let ageGroups = extractStringValues(val)
   const lastSelected = ageGroups[ageGroups.length - 1]
+  if (props.isLifeExpectancyType && ageGroups.includes('all')) {
+    ageGroups = lastSelected === 'all' ? ['all'] : ageGroups.filter(ag => ag !== 'all')
+  }
+  emit('ageGroupsChanged', ageGroups)
+
   if (lastSelected) {
     const countriesToRemove: string[] = []
     const currentCountries = props.countries
@@ -300,7 +299,7 @@ const options = computed(() => {
       label="Age Groups"
     >
       <USelectMenu
-        v-model="selectedAgeGroups"
+        :model-value="selectedAgeGroups"
         :items="ageGroupOptions"
         placeholder="Select age groups"
         multiple

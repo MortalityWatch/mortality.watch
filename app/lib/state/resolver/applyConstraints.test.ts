@@ -221,6 +221,16 @@ describe('applyConstraints', () => {
     })
   })
 
+  it('should keep only all ages when a life expectancy selection mixes aggregate and individual ages', () => {
+    const state = {
+      view: 'mortality',
+      type: 'le',
+      ageGroups: ['30-39', 'all']
+    }
+
+    expect(applyConstraints(state, 'mortality').ageGroups).toEqual(['all'])
+  })
+
   describe('view sync constraints', () => {
     it('should set isExcess=true and isZScore=false for excess view', () => {
       const state = {
