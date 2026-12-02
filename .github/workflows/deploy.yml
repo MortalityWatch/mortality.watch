@@ -12,7 +12,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == github.event.repository.default_branch) }}
     environment: production
     env:
-      DOKKU_APP: www-mortality-watch
+      DOKKU_APP: ${{ vars.DOKKU_APP }}
       DOKKU_HOST: ${{ vars.DOKKU_HOST }}
 
     steps:
