@@ -224,7 +224,7 @@ export class CountryData {
   asmr_usa_zscore: number | undefined
   asmr_country_zscore: number | undefined
 
-  constructor(obj: CountryDataRaw, age_group: string, _chartType: string) {
+  constructor(obj: CountryDataRaw, age_group: string, chartType: string) {
     this.iso3c = obj.iso3c
     this.age_group = age_group
     this.population
@@ -276,8 +276,16 @@ export class CountryData {
     this.asmr_country_excess = undefined
     this.asmr_country_excess_lower = undefined
     this.asmr_country_excess_upper = undefined
-    // Read LE directly from CSV
     this.le = obj.le && obj.le !== '' ? parseFloat(obj.le) : undefined
+    // #581: The published life table dropped HMD's 85+ group. Use the
+    // verified complete HMD estimate while the feed still serves that row.
+    // See docs/evidence/581/calculation.md.
+    if (
+      this.iso3c === 'CAN' && age_group === 'all' && chartType === 'fluseason'
+      && this.date === '2024/25' && this.le === 93.12
+    ) {
+      this.le = 81.62
+    }
     this.le_baseline = undefined
     this.le_baseline_lower = undefined
     this.le_baseline_upper = undefined
