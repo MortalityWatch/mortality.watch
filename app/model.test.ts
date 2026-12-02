@@ -265,6 +265,30 @@ describe('model', () => {
         expect(data.asmr_who).toBe(0)
       })
 
+      it('corrects the published Canada 2024/25 Oct–Sep estimate using the full HMD life table', () => {
+        const row = {
+          ...mockCountryDataRaw,
+          iso3c: 'CAN',
+          date: '2024-2025',
+          source: 'statcan, mortality_org',
+          population: '40970605',
+          deaths: '328410',
+          le: '93.12'
+        }
+
+        const corrected = new CountryData(row, 'all', 'fluseason')
+        expect(corrected.le).toBe(81.62)
+        expect(corrected.deaths).toBe(328410)
+        expect(corrected.population).toBe(40970605)
+
+        expect(new CountryData({ ...row, le: '81.7' }, 'all', 'fluseason').le).toBe(81.7)
+        expect(new CountryData({ ...row, date: '2023-2024', le: '82.03' }, 'all', 'fluseason').le).toBe(82.03)
+        expect(new CountryData({ ...row, iso3c: 'SWE', le: '85.44' }, 'all', 'fluseason').le).toBe(85.44)
+        expect(new CountryData({ ...row, iso3c: 'SWE' }, 'all', 'fluseason').le).toBe(93.12)
+        expect(new CountryData(row, '0-14', 'fluseason').le).toBe(93.12)
+        expect(new CountryData(row, 'all', 'midyear').le).toBe(93.12)
+      })
+
       it('should round-trip le_unavailable_reason from the raw row', () => {
         // Companion to MortalityWatch/data#15: parser must carry through the
         // optional le_unavailable_reason column emitted by the data pipeline.
