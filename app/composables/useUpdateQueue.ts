@@ -104,8 +104,8 @@ export function useUpdateQueue(options: UpdateQueueOptions) {
     try {
       await processUpdate(key)
 
-      // Process any pending update
-      if (pendingUpdateKey.value) {
+      // An update can be queued while a previous pending update is running.
+      while (pendingUpdateKey.value) {
         const nextKey = pendingUpdateKey.value
         pendingUpdateKey.value = null
         await processUpdate(nextKey)

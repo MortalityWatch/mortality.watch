@@ -225,6 +225,23 @@ const asdChartTypeConstraints: StateConstraint = {
 }
 
 /**
+ * Normalize mixed age selections when entering LE or opening an older link.
+ */
+const leAllAgesConstraint: StateConstraint = {
+  when: state =>
+    state.type === 'le'
+    && Array.isArray(state.ageGroups)
+    && state.ageGroups.length > 1
+    && state.ageGroups.includes('all'),
+  apply: {
+    ageGroups: ['all']
+  },
+  reason: 'All ages cannot be combined with individual ages in life expectancy',
+  allowUserOverride: false,
+  priority: 2
+}
+
+/**
  * Age-specific LE constraints
  * Remaining life expectancy at specific ages requires yearly-style periods.
  * Keep sub-yearly LE available for the aggregate "all ages" view.
@@ -365,6 +382,7 @@ export const STATE_CONSTRAINTS: StateConstraint[] = [
   populationTypeConstraints,
   asmrTypeConstraints,
   asdChartTypeConstraints,
+  leAllAgesConstraint,
   leSpecificAgeChartTypeConstraints,
   matrixStyleConstraints,
 

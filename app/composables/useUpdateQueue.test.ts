@@ -166,4 +166,22 @@ describe('useUpdateQueue', () => {
     finishCurrentUpdate()
     await firstUpdate
   })
+
+  it('should process age selections queued while another pending selection is updating', async () => {
+    const { queue, updateCalls, finishCurrentUpdate } = createTestQueue()
+
+    const metricUpdate = queue.queueUpdate('_type')
+    await queue.queueUpdate('_ageGroups')
+    finishCurrentUpdate()
+    await vi.waitFor(() => expect(updateCalls).toHaveLength(2))
+
+    await queue.queueUpdate('_ageGroups')
+    finishCurrentUpdate()
+    await vi.waitFor(() => expect(updateCalls).toHaveLength(3))
+
+    expect(updateCalls[2]).toEqual({ shouldDownload: true, shouldUpdate: false })
+    finishCurrentUpdate()
+    await metricUpdate
+    expect(queue.hasPendingUpdate.value).toBe(false)
+  })
 })
